@@ -1,82 +1,24 @@
 // Minka Lab — Main Interactive JavaScript
 document.addEventListener('DOMContentLoaded', () => {
-  // Mobile Menu Toggle
-  const mobileToggle = document.querySelector('.mobile-toggle');
-  const navMenu = document.querySelector('nav ul');
-  const header = document.querySelector('header');
-
-  if (mobileToggle && navMenu) {
-    const closeMenu = () => {
-      navMenu.classList.remove('show');
-      if (header) header.classList.remove('menu-open');
-      mobileToggle.setAttribute('aria-expanded', 'false');
-    };
-
-    mobileToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = navMenu.classList.toggle('show');
-      if (header) header.classList.toggle('menu-open', isOpen);
-      mobileToggle.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    document.addEventListener('click', (e) => {
-      if (header && !header.contains(e.target)) {
-        closeMenu();
-      }
-    });
-
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 768) {
-        closeMenu();
-      }
-    }, { passive: true });
-  }
-
-  // Header transparency & blur effect on scroll
+  // Sticky header glass blur on scroll
+  const header = document.getElementById('navbar') || document.querySelector('header');
   if (header) {
     const handleScroll = () => {
-      if (window.scrollY > 15) {
-        header.classList.add('scrolled');
-      } else {
-        header.classList.remove('scrolled');
-      }
+      header.classList.toggle('scrolled', window.scrollY > 8);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
   }
 
-  // Scroll reveal animations for sections, cards, and content blocks
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const revealTargets = document.querySelectorAll('.card, .section-title, .quote-box, .diagram-box, .hero-inner, .grid-2 > div, .grid-4 > div');
-    
-    revealTargets.forEach(el => el.classList.add('reveal-on-scroll'));
-
-    const revealObserver = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          obs.unobserve(entry.target);
-        }
-      });
-    }, {
-      rootMargin: '0px 0px -40px 0px',
-      threshold: 0.1
-    });
-
-    revealTargets.forEach(el => revealObserver.observe(el));
-  }
-
-  // Smooth Scroll for anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', function (e) {
       const targetId = this.getAttribute('href');
-      if (targetId !== '#') {
+      if (targetId && targetId !== '#') {
         const targetElement = document.querySelector(targetId);
         if (targetElement) {
           e.preventDefault();
-          targetElement.scrollIntoView({
-            behavior: 'smooth'
-          });
+          targetElement.scrollIntoView({ behavior: 'smooth' });
         }
       }
     });
@@ -97,15 +39,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const rol = document.getElementById('rol').value;
       const trap = document.getElementById('website_url_trap')?.value;
 
-      // Validación básica en cliente
       if (!nombre || !contacto) {
         if (statusBox) {
-          statusBox.innerHTML = '<div class="alert alert-error">Por favor completa los campos requeridos (Nombre completo y Correo o WhatsApp).</div>';
+          statusBox.innerHTML =
+            '<div class="alert alert-error">Por favor completa los campos requeridos (Nombre completo y Correo o WhatsApp).</div>';
         }
         return;
       }
 
-      // Estado de carga en la UI
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Enviando registro...';
@@ -115,9 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const response = await fetch('/api/register', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             nombre,
             contacto,
@@ -128,7 +67,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const result = await response.json().catch(() => ({}));
-        console.log("Resultado del registro:", result);
 
         if (response.ok && result.success) {
           if (statusBox) {

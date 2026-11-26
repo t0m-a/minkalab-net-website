@@ -1,99 +1,100 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-BO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Voluntariado — Minka Lab</title>
   <meta name="description" content="Laboratorio abierto de experimentación tecnológica y social en La Paz y El Alto, Bolivia.">
-  <!-- Favicons & WebApp Icons -->
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="shortcut icon" href="favicon.ico">
-  <meta name="theme-color" content="#fab648">
+  <meta name="theme-color" content="#fafafa">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
 
-  <!-- HEADER & NAVIGATION -->
-  <header>
-    <div class="nav-container">
-      <div class="logo">
-        <a href="index.html">MINKA<span>LAB</span></a>
-      </div>
-      <button class="mobile-toggle" aria-label="Abrir menú de navegación">☰</button>
-      <nav>
-        <ul>
-          <li><a href="sumate.html" class="active">Súmate a la Minka</a></li>
-        </ul>
+  <!-- STICKY SWISS HEADER -->
+  <header id="navbar">
+    <div class="navbar-header">
+      <a href="index.html" class="brand-link">
+        <span>Minka Lab</span>
+      </a>
+      <nav class="navbar-nav" aria-label="Navegación principal">
+        <a href="index.html" class="nav-btn nav-btn-ghost">Inicio</a>
+        <a href="sumate.html" class="nav-btn active" aria-current="page">Súmate a la Minka</a>
       </nav>
     </div>
   </header>
 
-  <!-- PAGE BODY -->
-  
-  <section class="section">
-    <h2 class="section-title">Súmate a la Minka: Trabajo Colectivo y Comunidad</h2>
-    <p>Minka es una palabra ancestral que significa <strong>trabajo colectivo en beneficio de la comunidad</strong>. La tecnología del futuro la construimos entre todas y todos.</p>
+  <!-- MAIN FULL-WIDTH CONTENT -->
+  <main id="main-doc">
 
-    <div class="grid-2" style="margin-top: 2rem;">
-      <div class="card">
-        <h3>¿Cómo puedes participar?</h3>
-        <ul class="feature-list">
-          <li><strong>Como Aprendiz:</strong> Inscríbete en nuestras clínicas gratuitas de higiene digital, inteligencia artificial o talleres maker.</li>
-          <li><strong>Como Voluntario/a o Mentor/a:</strong> Sumate a la red de facilitadores bajo el principio <em>"Forma a las personas que vas a necesitar"</em>.</li>
-          <li><strong>Como Organización / Colectivo:</strong> Establezcamos alianzas para llevar talleres a tu barrio, universidad o centro educativo.</li>
-          <li><strong>Donación de Equipamiento:</strong> Dona equipos en desuso para ser reparados o remozados en nuestras clínicas.</li>
-        </ul>
+    <section class="panel-card hero-card">
+      <h1>Súmate a la Minka: Trabajo Colectivo y Comunidad</h1>
+      <p class="hero-body">Minka es una palabra ancestral que significa <strong>trabajo colectivo en beneficio de la comunidad</strong>. La tecnología del futuro la construimos entre todas y todos.</p>
+    </section>
+
+    <section class="section-block" aria-label="Participación y formulario de registro">
+      <div class="grid-2">
+        <article class="card feature-card">
+          <h2 class="card-tag dot-emerald">Participación Comunitaria</h2>
+          <h3 class="feature-title">¿Cómo puedes participar?</h3>
+          <ul class="well-list">
+            <li><strong>Como Aprendiz:</strong> Inscríbete en nuestras clínicas gratuitas de higiene digital, inteligencia artificial o talleres maker.</li>
+            <li><strong>Como Voluntario/a o Mentor/a:</strong> Súmate a la red de facilitadores bajo el principio <em>"Forma a las personas que vas a necesitar"</em>.</li>
+            <li><strong>Como Organización / Colectivo:</strong> Establezcamos alianzas para llevar talleres a tu barrio, universidad o centro educativo.</li>
+            <li><strong>Donación de Equipamiento:</strong> Dona equipos en desuso para ser reparados o remozados en nuestras clínicas.</li>
+          </ul>
+        </article>
+
+        <article class="card feature-card">
+          <h2 class="card-tag dot-ink">Registro Abierto</h2>
+          <h3 class="feature-title">Formulario de Registro</h3>
+          <div id="form-status" aria-live="polite"></div>
+          <form id="registro-form" class="form-stack" novalidate>
+            <!-- Honeypot anti-spam (invisible para visitantes, trampa para bots) -->
+            <div style="position: absolute; left: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
+              <label for="website_url_trap">Deja este campo vacío</label>
+              <input type="text" id="website_url_trap" name="website_url_trap" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label for="nombre">Nombre completo: <span class="form-required">*</span></label>
+              <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Tu nombre" required>
+            </div>
+            <div class="form-group">
+              <label for="contacto">Correo o WhatsApp: <span class="form-required">*</span></label>
+              <input type="text" id="contacto" name="contacto" class="form-control" placeholder="Ej. correo@ejemplo.com o +591 70000000" required>
+            </div>
+            <div class="form-group">
+              <label for="ubicacion">Zona / Municipio:</label>
+              <input type="text" id="ubicacion" name="ubicacion" class="form-control" placeholder="Ej. Calacoto, San Pedro, Sopocachi, El Alto">
+            </div>
+            <div class="form-group">
+              <label for="rol">¿Cómo te gustaría colaborar?:</label>
+              <select id="rol" name="rol" class="form-control">
+                <option value="Quiero participar en los talleres (Aprendiz)">Quiero participar en los talleres (Aprendiz)</option>
+                <option value="Quiero ser voluntario/a / mentor/a">Quiero ser voluntario/a / mentor/a</option>
+                <option value="Represento a un barrio u organización">Represento a un barrio u organización</option>
+                <option value="Quiero donar equipamiento">Quiero donar equipamiento</option>
+              </select>
+            </div>
+            <div class="action-group">
+              <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%;">Enviar Registro</button>
+            </div>
+          </form>
+        </article>
       </div>
+    </section>
 
-      <div class="card">
-        <h3>Formulario de Registro</h3>
-        <div id="form-status" aria-live="polite"></div>
-        <form id="registro-form" novalidate>
-          <!-- Honeypot anti-spam (invisible para visitantes, trampa para bots) -->
-          <div style="position: absolute; left: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
-            <label for="website_url_trap">Deja este campo vacío</label>
-            <input type="text" id="website_url_trap" name="website_url_trap" tabindex="-1" autocomplete="off">
-          </div>
+  </main>
 
-          <div class="form-group">
-            <label for="nombre">Nombre completo: <span style="color: var(--color-primary);">*</span></label>
-            <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Tu nombre" required>
-          </div>
-          <div class="form-group">
-            <label for="contacto">Correo o WhatsApp: <span style="color: var(--color-primary);">*</span></label>
-            <input type="text" id="contacto" name="contacto" class="form-control" placeholder="Ej. correo@ejemplo.com o +591 70000000" required>
-          </div>
-          <div class="form-group">
-            <label for="ubicacion">Zona / Municipio:</label>
-            <input type="text" id="ubicacion" name="ubicacion" class="form-control" placeholder="Ej. Calacoto, San Pedro, Sopocachi, El Alto">
-          </div>
-          <div class="form-group">
-            <label for="rol">¿Cómo te gustaría colaborar?:</label>
-            <select id="rol" name="rol" class="form-control">
-              <option value="Quiero participar en los talleres (Aprendiz)">Quiero participar en los talleres (Aprendiz)</option>
-              <option value="Quiero ser voluntario/a / mentor/a">Quiero ser voluntario/a / mentor/a</option>
-              <option value="Represento a un barrio u organización">Represento a un barrio u organización</option>
-              <option value="Quiero donar equipamiento">Quiero donar equipamiento</option>
-            </select>
-          </div>
-          <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%;">Enviar Registro</button>
-        </form>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- FOOTER -->
+  <!-- LIGHT SWISS HAIRLINE FOOTER -->
   <footer>
     <div class="footer-inner">
-      <div class="footer-col">
-        <p>Minka Lab: Laboratorio Abierto de Experimentación Tecnológica y Social. Tecnología comunitaria, autonomía digital e inclusión humana.<br>
-        <b>Colaboraciones: establezcamos alianzas para llevar talleres a tu barrio, universidad o centro educativo: <a href="sumate.html">súmate como Organización o Colectivo</b></a></p>
+      <div class="footer-primary">
+        <p><strong>Minka Lab:</strong> Laboratorio Abierto de Experimentación Tecnológica y Social. Tecnología comunitaria, autonomía digital e inclusión humana.</p>
+        <p><strong>Colaboraciones:</strong> establezcamos alianzas para llevar talleres a tu barrio, universidad o centro educativo: <a href="sumate.html">súmate como Organización o Colectivo</a>.</p>
       </div>
-    </div>
-    <div class="footer-bottom">
-      <p>Minka Lab. Licencia de Código Abierto y Dominio Público Comunitario (CC BY-SA 4.0).</p>
-  
+      <p class="footer-meta">Minka Lab · Licencia de Código Abierto y Dominio Público Comunitario (CC BY-SA 4.0).</p>
     </div>
   </footer>
 
