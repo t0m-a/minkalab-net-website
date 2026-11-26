@@ -1,4 +1,6 @@
 .git/
+.gitignore
+.wrangler/
 _worker.js
 schema.sql
 wrangler.toml
