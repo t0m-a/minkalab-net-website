@@ -543,6 +543,18 @@ code {
   font-weight: 600;
 }
 
+.well-list .well-detail {
+  display: block;
+  margin-top: 5px;
+}
+
+.well-list .well-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+}
+
 /* ==========================================================================
    BUTTONS (EXACT BOLIVIAREMOTE.WORK SWISS CONTROLS)
    ========================================================================== */
