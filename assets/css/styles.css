@@ -294,7 +294,7 @@ code {
 }
 
 .cta-group {
-  display: flex;
+  display: none;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
@@ -756,6 +756,10 @@ footer a:hover {
    RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
    ========================================================================== */
 @media only screen and (max-width: 960px) {
+  .cta-group {
+    display: flex;
+  }
+
   .grid-2 {
     grid-template-columns: 1fr;
     gap: 12px;
