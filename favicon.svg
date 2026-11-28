@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .tile { fill: #18181b; stroke: none; }
+    @media (prefers-color-scheme: dark) {
+      .tile { stroke: #3f3f46; stroke-width: 1.5; }
+    }
+  </style>
+  <rect class="tile" x="2" y="2" width="60" height="60" rx="14"/>
+  <path fill="#ffffff" d="M13.5 39.5V12h6.7L32 27.4 43.8 12h6.7v27.5h-6.2V20.6L33.4 34.8h-2.8L19.7 20.6v18.9z"/>
+  <circle cx="17.7" cy="47.8" r="4.2" fill="#dc2626"/>
+  <circle cx="32" cy="47.8" r="4.2" fill="#eab308"/>
+  <circle cx="46.3" cy="47.8" r="4.2" fill="#16a34a"/>
+</svg>
