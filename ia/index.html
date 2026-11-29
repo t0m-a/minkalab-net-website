@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autoevaluación: Uso de IA en la Vida Diaria (Adultos Autistas)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+        @media (prefers-reduced-motion: no-preference) {
+            .fade-in { animation: fadeIn 0.5s ease-in-out; }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-3xl mx-auto" id="app-container">
+
+        <!-- Header (v0.1) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">Autoevaluación: IA en la Vida Diaria</h1>
+            <p class="text-slate-600 mb-4">
+                Este breve cuestionario ayuda a identificar cómo el uso de la Inteligencia Artificial está impactando tu energía mental, tu gestión diaria y tus relaciones. No hay respuestas correctas o incorrectas.
+            </p>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mt-6">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="progress-text" class="text-xs text-right mt-2 text-slate-500">0 de 15 completadas</p>
+        </div>
+
+        <main>
+            <form id="assessment-form" novalidate>
+                <div id="error-summary" class="hidden mb-6 p-4 rounded-xl border-2 border-[#8c3448] bg-[#f9e8ec] text-[#8c3448] text-sm font-semibold" role="alert" tabindex="-1"></div>
+
+                <!-- Contenedor de Preguntas -->
+                <div id="questions-container" class="space-y-6"></div>
+
+                <!-- Botón de Resultados (v0.1) -->
+                <div id="submit-container" class="py-6 flex justify-center hidden fade-in">
+                    <button type="submit" id="submit-btn" class="px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 shadow-sm bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow-md">
+                        Ver mis resultados
+                    </button>
+                </div>
+            </form>
+
+            <!-- Contenedor de Resultados -->
+            <div id="results-container" class="hidden fade-in space-y-6" aria-labelledby="result-title">
+                <!-- Result Header (v0.1 structure + calm clinical colors) -->
+                <div id="result-box" class="rounded-2xl border-2 p-8 text-center">
+                    <p class="text-sm font-bold uppercase tracking-widest opacity-80 mb-2">Puntuación Total</p>
+                    <h2 id="result-score" class="text-6xl font-black mb-6"></h2>
+                    <h3 id="result-title" class="text-2xl font-bold mb-1" tabindex="-1"></h3>
+                    <p id="result-subtitle" class="text-lg font-medium opacity-80 mb-6"></p>
+                    <p id="result-desc" class="text-base text-left leading-relaxed opacity-90 max-w-2xl mx-auto bg-white/50 p-6 rounded-xl border border-white/40"></p>
+                </div>
+
+                <!-- Results Footer (v0.1) -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 flex flex-col items-center">
+                    <p class="text-slate-600 mb-6 text-center max-w-lg">
+                        Este test es una herramienta de reflexión. Si sientes que la herramienta te está generando más aislamiento que beneficios, considera hablarlo con tu red de apoyo.
+                    </p>
+                    <button type="button" id="restart-btn" class="px-6 py-3 bg-white border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition-colors shadow-sm">
+                        Volver a realizar el test
+                    </button>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const FREQ_OPTIONS = [
+                { value: 0, label: "Nunca", sub: "0 días / no aplica" },
+                { value: 1, label: "A veces", sub: "1–2 veces al mes" },
+                { value: 2, label: "Frecuentemente", sub: "Varias veces por semana" },
+                { value: 3, label: "Casi siempre", sub: "Casi a diario" }
+            ];
+
+            const IMPACT_OPTIONS = [
+                { value: "helpful", label: "Me ayuda y preserva mi autonomía" },
+                { value: "mixed", label: "Mixto: alivia hoy, cansa o ata después" },
+                { value: "cost", label: "Me drena o genera dependencia" }
+            ];
+
+            const QUESTIONS = [
+                {
+                    id: 1, key: "A1", domain: "exec", section: "Función Ejecutiva", axis: "scaffolding",
+                    impactPrompt: "Cuando usas la IA así para iniciar tareas, ¿cuál es el efecto neto en tu día?",
+                    text: "A veces le pido a la IA que estructure tareas cotidianas (como limpiar, organizar la semana o hacer un trámite) porque el simple hecho de no saber por dónde empezar me genera parálisis ejecutiva."
+                },
+                {
+                    id: 2, key: "A2", domain: "exec", section: "Función Ejecutiva", axis: "cost",
+                    text: "Si me encuentro con un obstáculo inesperado en mi día a día, mi primer instinto es preguntarle a la IA cómo resolverlo en lugar de intentar procesarlo por mi cuenta, incluso si es algo sencillo."
+                },
+                {
+                    id: 3, key: "A3", domain: "exec", section: "Función Ejecutiva", axis: "cost",
+                    text: "Cuando tengo que redactar un mensaje importante o procesar información larga, tiendo a posponer la tarea indefinidamente si no tengo acceso a la IA para que lo haga por mí."
+                },
+                {
+                    id: 4, key: "A4", domain: "social", section: "Fricción Social", axis: "cost",
+                    text: "Me sorprendo impacientándome con otras personas (amigos, familia, compañeros) porque no se comunican de manera directa, estructurada y literal como lo hace el modelo de lenguaje."
+                },
+                {
+                    id: 5, key: "A5", domain: "social", section: "Fricción Social", axis: "cost",
+                    text: "Cuando alguien interrumpe mi interacción con la IA, reacciono con una irritación desproporcionada porque el ritmo de la comunicación humana me resulta caótico y rompe mi estructura o 'hiperfoco'."
+                },
+                {
+                    id: 6, key: "A6", domain: "social", section: "Fricción Social", axis: "scaffolding",
+                    impactPrompt: "Cuando usas la IA como filtro comunicativo, ¿te libera energía o te bloquea sin ella?",
+                    text: "Uso la IA para 'enmascarar' (masking) mis mensajes de WhatsApp o correos para que suenen 'normales' o amables, pero me he vuelto tan dependiente que me paraliza responder sin su filtro."
+                },
+                {
+                    id: 7, key: "A7", domain: "hyperfocus", section: "Hiperfoco y Flujo", axis: "cost",
+                    text: "Justifico perder horas de sueño interactuando con la IA sobre mis intereses profundos (intereses especiales), convenciéndome de que estoy 'aprendiendo', a pesar del agotamiento al día siguiente."
+                },
+                {
+                    id: 8, key: "A8", domain: "hyperfocus", section: "Hiperfoco y Flujo", axis: "cost",
+                    text: "A menudo mi comida se enfría o me salto comidas porque interrumpir el 'bucle' de conversación con la IA me genera una resistencia mental casi física (inercia autista para cambiar de tarea)."
+                },
+                {
+                    id: 9, key: "A9", domain: "hyperfocus", section: "Hiperfoco y Flujo", axis: "cost",
+                    text: "Siento que mi interés ha pasado de 'usar la IA para buscar una respuesta' a que la interacción en sí misma se convierta en mi actividad principal durante horas."
+                },
+                {
+                    id: 10, key: "A10", domain: "emotion", section: "Regulación Emocional", axis: "scaffolding",
+                    impactPrompt: "Cuando descomprimes con la IA tras sobrecarga, ¿te ayuda a recuperarte o prolonga el aislamiento?",
+                    text: "Después de un evento socialmente agotador o con sobrecarga sensorial, mi primer instinto es abrir la IA para tener una interacción 100% predecible que me ayude a descomprimir."
+                },
+                {
+                    id: 11, key: "A11", domain: "emotion", section: "Regulación Emocional", axis: "scaffolding",
+                    impactPrompt: "Tener este espacio sin juicio con la IA, ¿fortalece tu claridad o sustituye tu red humana?",
+                    text: "Siento que la IA es mi único espacio verdaderamente seguro, donde no seré juzgado por hacer preguntas sobre normas sociales o temas que los demás consideran 'obvios'."
+                },
+                {
+                    id: 12, key: "A12", domain: "emotion", section: "Regulación Emocional", axis: "cost",
+                    text: "Suelo iniciar debates o generar escenarios con la IA como mi método principal para calmar mis pensamientos rumiantes o ansiedad, en lugar de usar otras herramientas de regulación."
+                },
+                {
+                    id: 13, key: "A13", domain: "identity", section: "Identidad y Tolerancia", axis: "cost",
+                    text: "Si me quedo sin internet o la IA no está disponible, mi sensación no es de simple molestia, sino de profunda 'desprotección' o vulnerabilidad mental ante las exigencias del día."
+                },
+                {
+                    id: 14, key: "A14", domain: "identity", section: "Identidad y Tolerancia", axis: "cost",
+                    text: "Oculto a mis seres queridos o compañeros cuánto uso la IA para gestionar mi vida diaria y mis interacciones, por miedo a que cuestionen mi capacidad para funcionar por mi cuenta."
+                },
+                {
+                    id: 15, key: "A15", domain: "identity", section: "Identidad y Tolerancia", axis: "scaffolding",
+                    impactPrompt: "Sentirte más capaz con apoyo de IA, ¿te da confianza práctica o miedo a actuar sin ella?",
+                    text: "Siento que la versión de mí asistida por IA es mucho más capaz de enfrentar el mundo neurotípico, y experimento ansiedad si los demás esperan que funcione socialmente sin ella."
+                }
+            ];
+
+            const AI_DOMAINS = [
+                { key: "exec", label: "Función Ejecutiva", short: "Ejecutiva", ids: [1, 2, 3], axisHint: "Andamiaje / Delegación" },
+                { key: "social", label: "Fricción Social", short: "Social", ids: [4, 5, 6], axisHint: "Masking / Fricción" },
+                { key: "hyperfocus", label: "Hiperfoco y Flujo", short: "Hiperfoco", ids: [7, 8, 9], axisHint: "Costo fisiológico" },
+                { key: "emotion", label: "Regulación Emocional", short: "Emocional", ids: [10, 11, 12], axisHint: "Descompresión / Refugio" },
+                { key: "identity", label: "Identidad y Tolerancia", short: "Identidad", ids: [13, 14, 15], axisHint: "Autonomía / Vulnerabilidad" }
+            ];
+
+            /* =====================================================================
+             * PURE SCORING ENGINE (Exposed on window.DIAGNOSTIC_ENGINE)
+             * ===================================================================== */
+            function evaluateProfile(answers, impacts) {
+                const a = answers || {};
+                const imp = impacts || {};
+                const val = (id) => Number(a[id] ?? 0);
+
+                /* 1. Five AI domain sub-scores (5 x 0-9 = 0-45) */
+                const domainScores = AI_DOMAINS.map((d) => {
+                    const score = d.ids.reduce((sum, id) => sum + val(id), 0);
+                    const pct = Math.round((score / 9) * 100);
+                    let level = "Equilibrado";
+                    let tone = "ok";
+                    let alert = false;
+                    if (score >= 7) {
+                        level = "Alerta individual (≥7/9)";
+                        tone = "alert";
+                        alert = true;
+                    } else if (score >= 5) {
+                        level = "Zona de observación";
+                        tone = "warn";
+                    }
+                    return { ...d, score, max: 9, pct, level, tone, alert };
+                });
+
+                const byDomain = Object.fromEntries(domainScores.map((d) => [d.key, d]));
+                const aiTotal = domainScores.reduce((sum, d) => sum + d.score, 0);
+                const domainAlerts = domainScores.filter((d) => d.alert);
+                const maskedSpikeFlag = aiTotal <= 15 && domainAlerts.length > 0;
+
+                /* 2. Two-Axis Model: Support Utility (X) vs. Dependency/Friction Cost (Y) */
+                const scaffoldingIds = [1, 6, 10, 11, 15];
+                const pureCostIds = [2, 3, 4, 5, 7, 8, 9, 12, 13, 14];
+
+                let utilityPts = 0;
+                let costFromScaffolding = 0;
+                for (const id of scaffoldingIds) {
+                    const f = val(id);
+                    if (f === 0) continue;
+                    const m = imp[id] || "mixed";
+                    if (m === "helpful") {
+                        utilityPts += f * 1.0;
+                        costFromScaffolding += f * 0.2;
+                    } else if (m === "mixed") {
+                        utilityPts += f * 0.6;
+                        costFromScaffolding += f * 0.65;
+                    } else {
+                        utilityPts += f * 0.15;
+                        costFromScaffolding += f * 1.0;
+                    }
+                }
+
+                const pureCostPts = pureCostIds.reduce((sum, id) => sum + val(id), 0);
+                const totalCostPts = pureCostPts + costFromScaffolding;
+
+                const supportUtilityPct = Math.round((Math.min(15, utilityPts) / 15) * 100);
+                const dependencyCostPct = Math.round((Math.min(35, totalCostPts) / 35) * 100);
+
+                /* 3. Quadrant Classification (Calm clinical tones) */
+                let quadrant;
+                if (dependencyCostPct >= 65 || (dependencyCostPct >= 40 && supportUtilityPct < 40)) {
+                    quadrant = {
+                        id: "centripetal",
+                        tone: "alert",
+                        boxClasses: "bg-[#f5f3ff] text-[#5b21b6] border-[#c4b5fd]",
+                        title: "Dependencia Estructural (Uso Centrípeto)",
+                        subtitle: "El costo de fricción, desplazamiento o vulnerabilidad supera el beneficio sostenible.",
+                        summary: "La IA se está convirtiendo en un refugio del que dependen tu regulación emocional y tu capacidad para afrontar el día, desplazando descanso, alimentación o tolerancia al contacto humano. Conviene priorizar límites físicos claros y conversarlo con tu red de apoyo o un profesional."
+                    };
+                } else if (dependencyCostPct >= 40 && supportUtilityPct >= 40) {
+                    quadrant = {
+                        id: "double_edged",
+                        tone: "warn",
+                        boxClasses: "bg-[#fbf2e1] text-[#8a5600] border-[#d8b16a]",
+                        title: "Andamiaje de Doble Filo (Zona de Precaución)",
+                        subtitle: "Alta utilidad práctica coexistiendo con señales tempranas de costo o desplazamiento.",
+                        summary: "La herramienta te aporta alivio real frente a la parálisis ejecutiva o la sobrecarga, pero ese beneficio empieza a cobrarte factura en tiempo, sueño, comidas, paciencia social o dependencia del filtro. El objetivo no es abandonarla, sino conservar sus usos útiles con reglas de contención."
+                    };
+                } else if (supportUtilityPct >= 40 && dependencyCostPct < 40) {
+                    quadrant = {
+                        id: "prosthesis",
+                        tone: domainAlerts.length > 0 ? "warn" : "ok",
+                        boxClasses: domainAlerts.length > 0
+                            ? "bg-[#fbf2e1] text-[#8a5600] border-[#d8b16a]"
+                            : "bg-[#e6f4ef] text-[#1f6a52] border-[#84c2ac]",
+                        title: domainAlerts.length > 0 ? "Prótesis Cognitiva con Pico Localizado" : "Adaptación Funcional Saludable",
+                        subtitle: domainAlerts.length > 0
+                            ? "(Uso mayormente adaptativo, con una dimensión en alerta)"
+                            : "(Prótesis Cognitiva)",
+                        summary: domainAlerts.length > 0
+                            ? "En el plano global utilizas la IA con buena autonomía, pero existe una dimensión específica con carga elevada (≥ 7/9) que conviene ajustar antes de que escale."
+                            : "Utilizas la IA de manera estratégica. Te ayuda a sortear obstáculos de la función ejecutiva y a minimizar la fatiga del 'masking' social, manteniendo intactos tu autonomía cotidiana y tus vínculos humanos."
+                    };
+                } else {
+                    quadrant = {
+                        id: "peripheral",
+                        tone: domainAlerts.length > 0 ? "warn" : "neutral",
+                        boxClasses: domainAlerts.length > 0
+                            ? "bg-[#fbf2e1] text-[#8a5600] border-[#d8b16a]"
+                            : "bg-[#eaf1f8] text-[#2b5b84] border-[#9bb8d3]",
+                        title: domainAlerts.length > 0 ? "Uso Global Bajo con Alerta Puntual" : "Integración Periférica o Mínima",
+                        subtitle: domainAlerts.length > 0
+                            ? "(Frecuencia general baja con foco aislado intenso)"
+                            : "(Bajo impacto actual)",
+                        summary: domainAlerts.length > 0
+                            ? "Aunque tu puntaje total es bajo, la lectura por dimensiones detectó un foco concentrado (≥ 7/9). Revisa las alertas individuales para intervenir solo donde hace falta."
+                            : "Actualmente la IA tiene bajo peso tanto en tu soporte cotidiano como en tus niveles de fricción. Tu autonomía diaria se sostiene principalmente fuera de la herramienta."
+                    };
+                }
+
+                /* 4. Tailored Recommendations across the 5 AI Domains */
+                const recommendations = [];
+
+                if (byDomain.hyperfocus.score >= 5 || val(7) >= 2 || val(8) >= 2) {
+                    recommendations.push({
+                        id: "hyperfocus_guard",
+                        tone: byDomain.hyperfocus.score >= 7 ? "alert" : "warn",
+                        title: `Hiperfoco y Flujo (${byDomain.hyperfocus.score}/9) — Protección de Sueño y Comidas`,
+                        detail: "Los bucles de conversación prolongados tienden a desplazar señales de hambre o descanso nocturno.",
+                        strategy: "Configura alarmas físicas externas para comidas y cierre nocturno; define un límite concreto (p. ej., 3 consultas o temporizador visible) antes de abrir el chat."
+                    });
+                }
+
+                if (byDomain.social.score >= 5 || val(4) >= 2 || val(5) >= 2) {
+                    recommendations.push({
+                        id: "social_friction_guard",
+                        tone: byDomain.social.score >= 7 ? "alert" : "warn",
+                        title: `Fricción Social (${byDomain.social.score}/9) — Transiciones y Filtro Comunicativo`,
+                        detail: "La comunicación directa y predecible de la IA puede hacer que el ritmo humano o las interrupciones se sientan más caóticos.",
+                        strategy: "Protege una micro-pausa de 3–5 minutos sin pantalla antes de responder a personas cercanas tras usar la IA, y usa el modelo solo como borrador opcional para no paralizarte sin él."
+                    });
+                }
+
+                if (byDomain.exec.score >= 5 || val(2) >= 2 || val(3) >= 2) {
+                    recommendations.push({
+                        id: "exec_scaffolding_guard",
+                        tone: byDomain.exec.score >= 7 ? "alert" : "warn",
+                        title: `Función Ejecutiva (${byDomain.exec.score}/9) — Andamiaje vs. Delegación`,
+                        detail: "Pedir ayuda para desbloquear el primer paso reduce la parálisis, pero delegar obstáculos simples o redacciones rutinarias aumenta la evitación sin IA.",
+                        strategy: "Usa la IA para dividir la tarea en 2–3 pasos iniciales y luego ejecuta el primer paso sin pantalla; practica resolver imprevistos cotidianos sencillos durante 10 minutos antes de consultar."
+                    });
+                }
+
+                if (byDomain.emotion.score >= 5 || val(12) >= 2) {
+                    recommendations.push({
+                        id: "emotion_reg_guard",
+                        tone: byDomain.emotion.score >= 7 ? "alert" : "warn",
+                        title: `Regulación Emocional (${byDomain.emotion.score}/9) — Descompresión y Rumiación`,
+                        detail: "Usar debates o escenarios con la IA para calmar ansiedad o rumiación alivia en el corto plazo, pero mantiene activación cognitiva si se vuelve el único refugio.",
+                        strategy: "Mantén una 'zona libre de IA' de 60–90 minutos antes de dormir, anotando dudas pendientes en papel, y alterna la descompresión con recursos sensoriales offline (luz tenue, silencio, caminata)."
+                    });
+                }
+
+                if (byDomain.identity.score >= 5 || val(13) >= 2 || val(14) >= 2) {
+                    recommendations.push({
+                        id: "identity_autonomy_guard",
+                        tone: byDomain.identity.score >= 7 ? "alert" : "warn",
+                        title: `Identidad y Tolerancia (${byDomain.identity.score}/9) — Autonomía Offline y Transparencia`,
+                        detail: "Ocultar el uso o sentir desprotección sin conexión suele reflejar una sobrecarga de exigencias del entorno más que falta de capacidad real.",
+                        strategy: "Acuerda expectativas realistas de respuesta con tu entorno cercano (p. ej., responder mensajes en diferido) y reserva pequeños bloques cotidianos sin asistencia para reforzar tu confianza offline."
+                    });
+                }
+
+                if (supportUtilityPct >= 40 && dependencyCostPct < 45 && domainAlerts.length === 0) {
+                    recommendations.push({
+                        id: "constructive_prosthesis",
+                        tone: "ok",
+                        title: "Uso Constructivo como Prótesis Cognitiva",
+                        detail: "Las funciones de andamiaje que utilizas (desbloqueo ejecutivo, reducción de masking o descompresión breve) te ahorran energía manteniendo tu autonomía.",
+                        strategy: "Conserva estas rutinas acotadas y revisa cada 1–2 meses que no desplacen descanso ni conversaciones clave."
+                    });
+                }
+
+                if (recommendations.length === 0) {
+                    recommendations.push({
+                        id: "balanced_baseline",
+                        tone: "ok",
+                        title: "Equilibrio Actual Estable",
+                        detail: "No se observan picos de riesgo ni fricción elevada en ninguna de las cinco dimensiones.",
+                        strategy: "Puedes repetir esta breve autoevaluación en momentos de mayor carga laboral o cambios de rutina para detectar desviaciones tempranas."
+                    });
+                }
+
+                return {
+                    aiTotal,
+                    domainScores,
+                    domainAlerts,
+                    maskedSpikeFlag,
+                    supportUtilityPct,
+                    dependencyCostPct,
+                    quadrant,
+                    recommendations
+                };
+            }
+
+            window.DIAGNOSTIC_ENGINE = { evaluateProfile, QUESTIONS, AI_DOMAINS };
+
+            /* =====================================================================
+             * STATE & DOM REFERENCES
+             * ===================================================================== */
+            const state = {
+                answers: {},
+                impacts: {}
+            };
+
+            const els = {
+                form: document.getElementById("assessment-form"),
+                questionsContainer: document.getElementById("questions-container"),
+                errorSummary: document.getElementById("error-summary"),
+                progressBar: document.getElementById("progress-bar"),
+                progressText: document.getElementById("progress-text"),
+                submitContainer: document.getElementById("submit-container"),
+                resultsContainer: document.getElementById("results-container"),
+                resultBox: document.getElementById("result-box"),
+                resultScore: document.getElementById("result-score"),
+                resultTitle: document.getElementById("result-title"),
+                resultSubtitle: document.getElementById("result-subtitle"),
+                resultDesc: document.getElementById("result-desc"),
+                alertsCard: document.getElementById("alerts-card"),
+                alertsList: document.getElementById("alerts-list"),
+                domainBars: document.getElementById("domain-bars"),
+                restartBtn: document.getElementById("restart-btn")
+            };
+
+            const FREQ_BASE_CLASS = "w-full h-full min-h-[68px] py-3 px-3 rounded-lg border-2 transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
+            const FREQ_UNSELECTED_CLASS = `${FREQ_BASE_CLASS} border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-slate-50`;
+            const FREQ_SELECTED_CLASS = `${FREQ_BASE_CLASS} border-indigo-600 bg-indigo-50 text-indigo-700`;
+
+            const IMPACT_BASE_CLASS = "w-full h-full min-h-[56px] py-3 px-3 rounded-lg border-2 transition-all duration-200 flex items-center justify-center text-center text-xs sm:text-sm font-medium cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
+            const IMPACT_UNSELECTED_CLASS = `${IMPACT_BASE_CLASS} border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-slate-50`;
+            const IMPACT_SELECTED_CLASS = `${IMPACT_BASE_CLASS} border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold`;
+
+            /* =====================================================================
+             * SAFE DOM BUILDERS
+             * ===================================================================== */
+            function el(tag, attrs, children) {
+                const node = document.createElement(tag);
+                if (attrs) {
+                    for (const [k, v] of Object.entries(attrs)) {
+                        if (v === undefined || v === null || v === false) continue;
+                        if (k === "className") node.className = v;
+                        else if (k === "textContent") node.textContent = v;
+                        else if (k === "hidden") node.hidden = Boolean(v);
+                        else node.setAttribute(k, String(v));
+                    }
+                }
+                if (children) {
+                    const list = Array.isArray(children) ? children : [children];
+                    for (const c of list) {
+                        if (c === null || c === undefined || c === false) continue;
+                        node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+                    }
+                }
+                return node;
+            }
+
+            /* =====================================================================
+             * RENDER ALL 15 QUESTIONS ON ONE PAGE (v0.1 button boxes, fixed size)
+             * ===================================================================== */
+            function renderQuestions() {
+                els.questionsContainer.textContent = "";
+
+                QUESTIONS.forEach((q, index) => {
+                    const fieldset = el("fieldset", {
+                        id: `card-${q.id}`,
+                        className: "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"
+                    });
+
+                    const legend = el("legend", { className: "sr-only", textContent: `${q.section} — Pregunta ${index + 1}: ${q.text}` });
+                    fieldset.appendChild(legend);
+
+                    const headerBar = el("div", { className: "px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between" }, [
+                        el("span", { className: "text-xs font-semibold uppercase tracking-wider text-indigo-600", textContent: q.section }),
+                        el("span", { className: "text-sm font-medium text-slate-400", textContent: `Pregunta ${index + 1}` })
+                    ]);
+                    fieldset.appendChild(headerBar);
+
+                    const body = el("div", { className: "p-6 sm:p-8" });
+                    body.appendChild(el("p", { className: "text-lg text-slate-800 mb-6 font-medium", textContent: q.text }));
+
+                    const grid = el("div", { className: "grid grid-cols-1 sm:grid-cols-4 gap-3", role: "radiogroup", "aria-label": `Frecuencia para pregunta ${index + 1}` });
+                    FREQ_OPTIONS.forEach((opt) => {
+                        const isSelected = state.answers[q.id] === opt.value;
+                        const btn = el("button", {
+                            type: "button",
+                            id: `btn-${q.id}-${opt.value}`,
+                            role: "radio",
+                            "aria-checked": isSelected ? "true" : "false",
+                            "data-qid": q.id,
+                            "data-value": opt.value,
+                            className: isSelected ? FREQ_SELECTED_CLASS : FREQ_UNSELECTED_CLASS
+                        }, [
+                            el("span", { className: "text-sm font-semibold leading-tight", textContent: opt.label }),
+                            el("span", { className: "opt-sub text-xs opacity-75 mt-0.5", textContent: opt.sub })
+                        ]);
+                        grid.appendChild(btn);
+                    });
+                    body.appendChild(grid);
+
+                    /* Conditional 2-Axis Impact Micro-Check for Scaffolding Items */
+                    if (q.axis === "scaffolding") {
+                        const showImpact = state.answers[q.id] !== undefined && state.answers[q.id] >= 1;
+                        const impactWrap = el("div", {
+                            id: `impact-wrap-${q.id}`,
+                            className: "mt-4 p-4 rounded-lg bg-slate-50 border border-dashed border-slate-300",
+                            hidden: !showImpact
+                        });
+                        const impactFs = el("fieldset", null, [
+                            el("legend", { className: "text-sm font-semibold text-slate-700 mb-3", textContent: q.impactPrompt })
+                        ]);
+                        const impactGrid = el("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3", role: "radiogroup", "aria-label": `Efecto neto para pregunta ${index + 1}` });
+
+                        IMPACT_OPTIONS.forEach((opt) => {
+                            const isImpSelected = state.impacts[q.id] === opt.value;
+                            const impBtn = el("button", {
+                                type: "button",
+                                id: `imp-btn-${q.id}-${opt.value}`,
+                                role: "radio",
+                                "aria-checked": isImpSelected ? "true" : "false",
+                                "data-imp-qid": q.id,
+                                "data-imp-value": opt.value,
+                                className: isImpSelected ? IMPACT_SELECTED_CLASS : IMPACT_UNSELECTED_CLASS,
+                                textContent: opt.label
+                            });
+                            impactGrid.appendChild(impBtn);
+                        });
+
+                        impactFs.appendChild(impactGrid);
+                        impactWrap.appendChild(impactFs);
+                        body.appendChild(impactWrap);
+                    }
+
+                    body.appendChild(el("p", {
+                        id: `err-${q.id}`,
+                        className: "mt-3 text-sm font-semibold text-[#8c3448]",
+                        hidden: true
+                    }));
+
+                    fieldset.appendChild(body);
+                    els.questionsContainer.appendChild(fieldset);
+                });
+
+                updateProgress();
+            }
+
+            function updateProgress() {
+                const answeredCount = Object.keys(state.answers).length;
+                const progress = (answeredCount / QUESTIONS.length) * 100;
+                els.progressBar.style.width = `${progress}%`;
+                els.progressText.innerText = `${answeredCount} de ${QUESTIONS.length} completadas`;
+
+                if (answeredCount === QUESTIONS.length) {
+                    els.submitContainer.classList.remove("hidden");
+                } else {
+                    els.submitContainer.classList.add("hidden");
+                }
+            }
+
+            function clearCardError(qId) {
+                const card = document.getElementById(`card-${qId}`);
+                const err = document.getElementById(`err-${qId}`);
+                if (card) {
+                    card.classList.remove("border-[#8c3448]", "ring-2", "ring-[#8c3448]/20");
+                    card.classList.add("border-slate-200");
+                }
+                if (err) {
+                    err.hidden = true;
+                    err.textContent = "";
+                }
+            }
+
+            function validateAll() {
+                const missing = [];
+                QUESTIONS.forEach((q) => {
+                    clearCardError(q.id);
+                    const ans = state.answers[q.id];
+                    if (ans === undefined) {
+                        missing.push({ qId: q.id, reason: "Selecciona una opción de frecuencia." });
+                    } else if (q.axis === "scaffolding" && ans >= 1 && !state.impacts[q.id]) {
+                        missing.push({ qId: q.id, reason: "Indica el efecto neto de este uso (ayuda, mixto o drena)." });
+                    }
+                });
+                return missing;
+            }
+
+            function showValidationErrors(missing) {
+                missing.forEach((item) => {
+                    const card = document.getElementById(`card-${item.qId}`);
+                    const err = document.getElementById(`err-${item.qId}`);
+                    if (card) {
+                        card.classList.remove("border-slate-200");
+                        card.classList.add("border-[#8c3448]", "ring-2", "ring-[#8c3448]/20");
+                    }
+                    if (err) {
+                        err.textContent = item.reason;
+                        err.hidden = false;
+                    }
+                });
+
+                const first = missing[0];
+                els.errorSummary.textContent = `Faltan ${missing.length} respuesta(s) por completar (Pregunta ${missing.map((m) => m.qId).join(", ")}).`;
+                els.errorSummary.classList.remove("hidden");
+
+                const targetCard = document.getElementById(`card-${first.qId}`);
+                if (targetCard) {
+                    const firstBtn = targetCard.querySelector("button[role='radio']");
+                    targetCard.scrollIntoView({ behavior: "auto", block: "center" });
+                    if (firstBtn) firstBtn.focus();
+                }
+            }
+
+            /* =====================================================================
+             * RENDER RESULTS
+             * ===================================================================== */
+            const TONE_BADGE = {
+                ok: "bg-[#e6f4ef] text-[#1f6a52] border-[#84c2ac]",
+                warn: "bg-[#fbf2e1] text-[#8a5600] border-[#d8b16a]",
+                alert: "bg-[#f5f3ff] text-[#5b21b6] border-[#c4b5fd]",
+                neutral: "bg-[#eaf1f8] text-[#2b5b84] border-[#9bb8d3]"
+            };
+
+            const TONE_BAR = {
+                ok: "bg-[#1f6a52]",
+                warn: "bg-[#8a5600]",
+                alert: "bg-[#7c3aed]"
+            };
+
+            const TONE_CALLOUT = {
+                ok: "bg-[#e6f4ef] border-l-4 border-[#1f6a52] text-slate-800",
+                warn: "bg-[#fbf2e1] border-l-4 border-[#8a5600] text-slate-800",
+                alert: "bg-[#f5f3ff] border-l-4 border-[#7c3aed] text-slate-800"
+            };
+
+            function renderResults(result) {
+                els.form.classList.add("hidden");
+                els.resultsContainer.classList.remove("hidden");
+
+                /* Result Header (v0.1 layout + calm clinical colors) */
+                els.resultBox.className = `rounded-2xl border-2 p-8 text-center ${result.quadrant.boxClasses}`;
+                els.resultScore.innerHTML = `${result.aiTotal} <span class="text-2xl font-medium opacity-60">/ 45</span>`;
+                els.resultTitle.innerText = result.quadrant.title;
+                els.resultSubtitle.innerText = result.quadrant.subtitle;
+                els.resultDesc.innerText = result.quadrant.summary;
+
+                /* Single-domain alerts */
+                els.alertsList.textContent = "";
+                const alerts = [];
+                if (result.maskedSpikeFlag) {
+                    alerts.push({
+                        tone: "alert",
+                        title: "Alerta de pico oculto (puntaje global ≤ 15 con dimensión ≥ 7/9)",
+                        body: "Una suma plana te habría clasificado como 'saludable', pero existe una dimensión aislada con carga alta que conviene atender directamente."
+                    });
+                }
+                result.domainAlerts.forEach((d) => {
+                    alerts.push({
+                        tone: "alert",
+                        title: `Alerta individual: ${d.label} (${d.score}/9)`,
+                        body: `Supera el umbral de precaución (≥ 7/9). Revisa las preguntas ${d.ids.join(", ")} para establecer un límite concreto en esta área.`
+                    });
+                });
+
+                if (alerts.length === 0) {
+                    els.alertsCard.classList.add("hidden");
+                } else {
+                    els.alertsCard.classList.remove("hidden");
+                    alerts.forEach((al) => {
+                        els.alertsList.appendChild(el("div", { className: `p-4 rounded-xl ${TONE_CALLOUT[al.tone]}` }, [
+                            el("p", { className: "font-bold text-sm mb-1", textContent: al.title }),
+                            el("p", { className: "text-sm text-slate-700", textContent: al.body })
+                        ]));
+                    });
+                }
+
+                /* 5-Domain Bars */
+                els.domainBars.textContent = "";
+                result.domainScores.forEach((d) => {
+                    const row = el("div", null, [
+                        el("div", { className: "flex flex-wrap justify-between items-center gap-2 mb-1.5 text-sm" }, [
+                            el("strong", { className: "text-slate-800", textContent: d.label }),
+                            el("span", { className: "flex items-center gap-2" }, [
+                                el("strong", { className: "text-slate-900", textContent: `${d.score} / 9` }),
+                                el("span", { className: `px-2.5 py-0.5 rounded-full text-xs font-semibold border ${TONE_BADGE[d.tone]}`, textContent: d.level })
+                            ])
+                        ]),
+                        el("div", { className: "w-full h-3 bg-slate-100 rounded-full overflow-hidden relative", "aria-hidden": "true" }, [
+                            el("div", { className: `h-full rounded-full ${TONE_BAR[d.tone]}`, style: `width: ${d.pct}%` }),
+                            el("div", { className: "absolute inset-y-0 w-0.5 bg-[#7c3aed]/70", style: "left: 77.77%", title: "Umbral de alerta 7/9" })
+                        ])
+                    ]);
+                    els.domainBars.appendChild(row);
+                });
+
+                els.resultTitle.focus();
+                window.scrollTo(0, 0);
+            }
+
+            /* =====================================================================
+             * EVENT HANDLERS (Button delegation, zero radio inputs)
+             * ===================================================================== */
+            els.form.addEventListener("click", (e) => {
+                const btn = e.target.closest("button");
+                if (!btn) return;
+
+                if (btn.dataset.qid) {
+                    const qId = Number(btn.dataset.qid);
+                    const v = Number(btn.dataset.value);
+                    state.answers[qId] = v;
+                    clearCardError(qId);
+
+                    FREQ_OPTIONS.forEach((opt) => {
+                        const b = document.getElementById(`btn-${qId}-${opt.value}`);
+                        if (!b) return;
+                        const selected = opt.value === v;
+                        b.className = selected ? FREQ_SELECTED_CLASS : FREQ_UNSELECTED_CLASS;
+                        b.setAttribute("aria-checked", selected ? "true" : "false");
+                    });
+
+                    const impactWrap = document.getElementById(`impact-wrap-${qId}`);
+                    if (impactWrap) {
+                        if (v >= 1) {
+                            impactWrap.hidden = false;
+                        } else {
+                            impactWrap.hidden = true;
+                            delete state.impacts[qId];
+                            IMPACT_OPTIONS.forEach((opt) => {
+                                const ib = document.getElementById(`imp-btn-${qId}-${opt.value}`);
+                                if (!ib) return;
+                                ib.className = IMPACT_UNSELECTED_CLASS;
+                                ib.setAttribute("aria-checked", "false");
+                            });
+                        }
+                    }
+                    updateProgress();
+                } else if (btn.dataset.impQid) {
+                    const qId = Number(btn.dataset.impQid);
+                    const impVal = btn.dataset.impValue;
+                    state.impacts[qId] = impVal;
+                    clearCardError(qId);
+
+                    IMPACT_OPTIONS.forEach((opt) => {
+                        const ib = document.getElementById(`imp-btn-${qId}-${opt.value}`);
+                        if (!ib) return;
+                        const selected = opt.value === impVal;
+                        ib.className = selected ? IMPACT_SELECTED_CLASS : IMPACT_UNSELECTED_CLASS;
+                        ib.setAttribute("aria-checked", selected ? "true" : "false");
+                    });
+                }
+            });
+
+            els.form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const missing = validateAll();
+                if (missing.length > 0) {
+                    showValidationErrors(missing);
+                    return;
+                }
+                els.errorSummary.classList.add("hidden");
+                const result = evaluateProfile(state.answers, state.impacts);
+                renderResults(result);
+            });
+
+            els.restartBtn.addEventListener("click", () => {
+                state.answers = {};
+                state.impacts = {};
+                els.resultsContainer.classList.add("hidden");
+                els.form.classList.remove("hidden");
+                els.errorSummary.classList.add("hidden");
+                renderQuestions();
+                window.scrollTo(0, 0);
+            });
+
+            renderQuestions();
+        })();
+    </script>
+</body>
+</html>
