@@ -7,3 +7,5 @@ wrangler.toml
 .assetsignore
 README.md
 LICENSE
+*.pptx
+*.pdf

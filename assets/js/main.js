@@ -82,10 +82,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       } catch (err) {
         if (statusBox) {
+          const safeMsg = String(err && err.message ? err.message : 'Error de conexión.')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
           statusBox.innerHTML =
             '<div class="alert alert-error">' +
             '<strong>No se pudo enviar el registro:</strong> ' +
-            (err.message || 'Error de conexión.') +
+            safeMsg +
             '<br>Por favor intenta nuevamente en unos momentos o escríbenos a <a href="mailto:contact@minkalab.net">contact@minkalab.net</a>.' +
             '</div>';
         }
